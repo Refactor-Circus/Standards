@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `architecture/dependencies`: packages now `require` the sibling packages they integrate with and switch unwanted parts off in config; the base package keeps only generic helpers. Replaces the optional-integration rules (`class_exists()`/`active()` guards, integrations kept out of `require`).
 - Packages that own tables support a dedicated database connection, `{package}.database.connection`: models, migrations, raw queries, transactions and validation rules all use it (configuration, models, migrations, actions-events).
 
 ## 0.4.0
