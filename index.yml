@@ -13,7 +13,7 @@ architecture/naming:
   kind: architectural
   enforced_by: []
 architecture/dependencies:
-  description: "What may depend on what: domains change each other's data only through actions and react through events, core never imports integrations, shared runtime only from the base package, optional integrations kept out of require and referenced behind class_exists()/active(), no feature-flag package required of consumers."
+  description: "What may depend on what: domains change each other's data only through actions and react through events, core never imports integrations, generic shared runtime only from the base package, sibling packages you integrate with are required and switched off in config (no class_exists() guards or null seams), no cycles, no feature-flag package required of consumers."
   tags: [architecture, dependencies, composer, integrations, feature-flags]
   kind: architectural
   enforced_by: []

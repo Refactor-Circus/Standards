@@ -1,6 +1,6 @@
 # Dependencies
 
-A package requires only what its core needs: shared runtime comes from the base package, other domains are reached through their public seams, and every optional integration is guarded so the package installs and runs without it.
+A package requires what it integrates with: shared generic runtime comes from the base package, other domains are reached through their public seams, and a sibling package it works with is a plain `require` whose unwanted parts are switched off in config.
 
 ## Between domains
 
@@ -12,23 +12,16 @@ A package requires only what its core needs: shared runtime comes from the base 
 
 ## Composer `require`
 
-- Shared runtime (base actions, request bases, event contracts, provider bases) comes only from the base package, which every package in the suite requires. Don't copy it into a package.
-- Add a dependency only when the package's core behavior needs it, and only with approval.
-- An optional integration is never in `require`. Keep it in `require-dev`, or unlisted when it would be circular (the integration itself requires this package).
+- Shared runtime (base actions, request bases, event contracts, provider bases, authorization) comes only from the base package, which every package in the suite requires. Don't copy it into a package.
+- The base package holds only generic helpers that any package uses as-is. A contract, seam or null implementation that exists for one package lives in that package, not the base.
+- When a package integrates with a sibling package (calls its classes, implements its contracts, emits its events), it `require`s that package. Don't hide the integration behind `class_exists()`, an `active()` guard or a null implementation in the base package.
+- A package the integration needs only in tests stays in `require-dev`.
+- Avoid cycles: when two packages would require each other, the one that discovers the other pulls (for example by reading the base package's registry) instead of being pushed to.
 
-## Optional integrations
+## Switching integrations off
 
-- Reference an optional package's classes only behind a check that it is installed and enabled: `class_exists()` at the wiring point, or a single `active()` method that also checks its provider is loaded and the package's config allows it.
-- Keep all those references in one integration class or an `Integration` domain, so static analysis ignores exactly one place.
-
-```php
-public function active(): bool
-{
-    return class_exists(OtherServiceProvider::class)
-        && $this->app->getProvider(OtherServiceProvider::class) !== null
-        && $this->config->get('{package}.other.enabled', true) === true;
-}
-```
+- Every integration a package adds to another (routes, tools, listeners, audit hooks) is switched by a config flag under the owning package, `{package}.{integration}.enabled`, checked strictly ([[service-providers]], [[configuration]]).
+- A host that doesn't want an integration turns its flag off; it never removes the required package.
 
 ## Feature flags
 
@@ -38,4 +31,4 @@ public function active(): bool
 
 ## Reference implementation (Refactor Circus)
 
-The base package is `refactor-circus/keystone`: `Actions\Action`, `Data\Data`, the `Contracts\Action*Event` contracts, `Models\Concerns\DispatchesModelEvents` and `Support\{ServiceProvider,PackageServiceProvider}`. `Keystone\Cortex\CortexIntegration::active()` is the guard for Cortex, which cannot be a dev dependency because it requires Keystone; `phpstan.neon.dist` ignores Cortex classes in that one file. Feature-flag management lives in `refactor-circus/pennantplus`, which plugs in like any other package.
+The base package is `refactor-circus/keystone`: `Actions\Action`, `Data\Data`, the `Contracts\Action*Event` contracts, `Models\Concerns\DispatchesModelEvents`, `Support\{ServiceProvider,PackageServiceProvider}`, the package registry and authorization. Audit and history live in `refactor-circus/keen`, which packages that audit require; Cortex reads Keystone's package registry and registers every package's MCP server itself, so no package requires Cortex to be agent-ready. Feature-flag management lives in `refactor-circus/pennantplus`, which plugs in like any other package.
