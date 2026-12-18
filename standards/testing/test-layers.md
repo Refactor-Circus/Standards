@@ -18,6 +18,7 @@ Behavior is tested once, at the action; each surface tests only its own wiring.
 - Do not repeat a business case per surface. A "cannot delete while in use" rule is one action test, not one per surface; the HTTP test only checks that the refusal maps to the right status.
 - A surface test proves the surface reaches the action and shapes its result: routing, validation, authorization ([[authorization]]), status, and the resource payload ([[resources]]).
 - HTTP tests refer to routes by name, never by literal URL ([[routes]]).
+- Every package's test base (`TestCase`, or `tests/Pest.php` where there is no base class) calls `Http::preventStrayRequests()` before each test, so a request no test has faked fails instead of reaching a real service. A test once sent real requests to OpenAI. Fake what a test needs with `Http::fake([...])`.
 - Set up data with model factories. Shared fixtures (fake implementations, test policies, extra servers) live in `tests/Fixtures/`.
 
 ## Unit vs feature
@@ -32,5 +33,15 @@ uses(TestCase::class)->in('Feature'); // Unit stays framework-free
 ```
 
 ## Reference implementation (Refactor Circus)
+
+```php
+// tests/TestCase.php
+protected function setUp(): void
+{
+    parent::setUp();
+
+    Http::preventStrayRequests();
+}
+```
 
 `RefactorCircus\Keystone\Testing\Parity::gaps()` lists actions a surface cannot reach, so a parity test can assert every action is offered on each surface the package has.

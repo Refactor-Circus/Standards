@@ -34,6 +34,22 @@ Each package has one config file, `config/{package}.php`, that documents itself,
 - Optional behaviour is an opt-in flag that defaults to `false`, with an env default, coerced with `filter_var(..., FILTER_VALIDATE_BOOLEAN)`, because env strings like `"false"` are truthy.
 - A missing or incomplete named entry (a connection with no hosts) throws right away and names the entry. Never fall back to something silently; see [[exceptions]].
 
+## Integration flags
+
+- A sibling package's building block that this package declares on one of its own surfaces is switched by `{package}.{integration}.{surface}`: the owning package's key, then the sibling (`keen`, …) and its capability where it has several (`keen.history`), then the surface (`mcp`, `routes`). For example `{package}.keen.history.mcp` and `{package}.keen.history.routes`. The integration as a whole may also have `{package}.{integration}.enabled`.
+- The flag lives in the owning package's config, never the sibling's; the sibling never reads it to decide what to register elsewhere. See [[dependencies]].
+- Its default is `true` only when the surface is authenticated or staff-only (an admin MCP server, routes behind auth middleware). A public surface never declares the building block at all, so it has no such flag.
+- Read it with a strict `=== true` check ([[service-providers]]) and document it in the section of the surface it extends, stating which audience that surface serves.
+
+```php
+'keen' => [
+    'history' => [
+        'mcp' => filter_var(env('{PACKAGE}_KEEN_HISTORY_MCP', true), FILTER_VALIDATE_BOOLEAN),       // staff MCP server
+        'routes' => filter_var(env('{PACKAGE}_KEEN_HISTORY_ROUTES', true), FILTER_VALIDATE_BOOLEAN), // routes behind auth
+    ],
+],
+```
+
 ## Table names
 
 - Table names are configurable through a `{package}.tables` map of key to default name. Models resolve `getTable()` from it and migrations use the same keys, never a literal table name; see [[models]] and [[migrations]].

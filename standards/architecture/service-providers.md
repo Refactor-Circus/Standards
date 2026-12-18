@@ -36,6 +36,7 @@ if ($this->app->runningInConsole()) {
 - A surface consumers can switch off (UI, API routes, a transport) registers from `boot()` in its own private `register{Surface}()` method, driven entirely by config.
 - Gate it with `config('{package}.{surface}.enabled') === true`: comparing against literal `true` fails closed, so `'1'`, `'yes'` or a typo never exposes an endpoint.
 - Path, domain, middleware and gate come from config; nothing is hardcoded in the provider.
+- A provider registers only its own package's surfaces. A sibling's building block (a tool, a route, a listener) is declared here, by the owning package, behind its own `{package}.{integration}.{surface}` flag; a provider never adds anything to another package's surfaces. See [[dependencies]].
 
 ## Tests
 
@@ -43,4 +44,4 @@ Cover the observable wiring: merged config, loaded routes, publish tags, registe
 
 ## Reference implementation (Refactor Circus)
 
-`{Package}ServiceProvider` extends `RefactorCircus\Keystone\Support\PackageServiceProvider`: it returns the package from `definition()`, calls `registerPackage()`, and uses the base helpers (`registerPolicies()`, `registerMcpServer()`, `registerAtriumPlugin()`, `loadHistoryRoutes()`). Domain providers extend `Keystone\Support\ServiceProvider`, whose `loadApiRoutesFrom()` skips routes unless `{package}.routes.enabled` is `true`.
+`{Package}ServiceProvider` extends `RefactorCircus\Keystone\Support\PackageServiceProvider`: it returns the package from `definition()`, calls `registerPackage()`, and uses the base helpers (`registerPolicies()`, `registerMcpServer()`, `registerAtriumPlugin()`). Keen's history tool and route are declared by each audited package on its own MCP server and routes, behind `{package}.keen.history.mcp` and `{package}.keen.history.routes`; Keen never registers them for other packages. Domain providers extend `Keystone\Support\ServiceProvider`, whose `loadApiRoutesFrom()` skips routes unless `{package}.routes.enabled` is `true`.

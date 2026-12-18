@@ -13,12 +13,12 @@ architecture/naming:
   kind: architectural
   enforced_by: []
 architecture/dependencies:
-  description: "What may depend on what: domains change each other's data only through actions and react through events, core never imports integrations, generic shared runtime only from the base package, sibling packages you integrate with are required and switched off in config (no class_exists() guards or null seams), no cycles, no feature-flag package required of consumers."
-  tags: [architecture, dependencies, composer, integrations, feature-flags]
+  description: "Domains change each other's data only through actions and react through events; core never imports integrations; generic runtime only from the base package; integrated siblings required and switched off in config; no package injects tools/routes/listeners into another's surfaces; owners declare sibling building blocks behind {package}.{integration}.{surface}; no cycles."
+  tags: [architecture, dependencies, composer, integrations, feature-flags, surfaces]
   kind: architectural
   enforced_by: []
 architecture/service-providers:
-  description: "Service provider wiring: bindings and mergeConfigFrom in register(), resource loading in boot() (never loadMigrationsFrom), publishes/commands behind runningInConsole(), dual publish tags {package} + {package}-config/views/lang/migrations, optional surfaces registered from config with a strict === true check, no env() outside config."
+  description: "Service provider wiring: bindings and mergeConfigFrom in register(), resource loading in boot() (never loadMigrationsFrom), publishes/commands behind runningInConsole(), dual publish tags {package} + {package}-config/views/lang/migrations, optional surfaces from config with a strict === true check, only its own surfaces (sibling building blocks behind its own flag), no env() outside config."
   tags: [architecture, service-providers, config, publish-tags]
   kind: architectural
   enforced_by: []
@@ -33,7 +33,7 @@ architecture/public-api:
   kind: architectural
   enforced_by: []
 architecture/configuration:
-  description: "One self-documenting config/{package}.php with a banner per section (what it controls, values, security, auth middleware for routes); env() only in config; caller options win, cast and default every read; safe security defaults; opt-in flags false and boolean-coerced; fail loud on a missing entry; {package}.tables names; optional own DB via {package}.database.connection."
+  description: "One self-documenting config/{package}.php, a banner per section (values, security, auth middleware for routes); env() only in config; caller options win; cast and default reads; safe defaults; opt-in flags false, boolean-coerced; fail loud on missing entries; {package}.{integration}.{surface} flags on only for authed/staff surfaces; {package}.tables; own DB via {package}.database.connection."
   tags: [architecture, config, tables, defaults, database, connection]
   kind: architectural
   enforced_by: [pest-arch]
@@ -103,7 +103,7 @@ errors/exceptions:
   kind: architectural
   enforced_by: []
 testing/test-layers:
-  description: "Behavior is tested once at the action (ActionsTest); HTTP, console and other surfaces test only their own wiring (status, validation, authorization, payload); route names not URLs; tests/Unit framework-free vs tests/Feature booting Testbench; layer table"
+  description: "Behavior is tested once at the action (ActionsTest); HTTP, console and other surfaces test only their own wiring (status, validation, authorization, payload); route names not URLs; tests/Unit framework-free vs tests/Feature booting Testbench; every test base calls Http::preventStrayRequests(); layer table"
   tags: [testing, architecture, layers]
   kind: architectural
   enforced_by: []
