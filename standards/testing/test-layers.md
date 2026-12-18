@@ -21,6 +21,15 @@ Behavior is tested once, at the action; each surface tests only its own wiring.
 - Every package's test base (`TestCase`, or `tests/Pest.php` where there is no base class) calls `Http::preventStrayRequests()` before each test, so a request no test has faked fails instead of reaching a real service. A test once sent real requests to OpenAI. Fake what a test needs with `Http::fake([...])`.
 - Set up data with model factories. Shared fixtures (fake implementations, test policies, extra servers) live in `tests/Fixtures/`.
 
+## UI screens
+
+A package that ships screens checks each one for accessibility twice:
+
+- **Unit tests.** Every screen, widget and shell-action test ends with an axe-core check at WCAG 2.2 AA (tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) on what it mounted, in each state it puts the screen in. With a dialog open, check the dialog: the page behind it is hidden by design. Switch a rule off only for a named upstream bug, with a comment saying so.
+- **The browser.** A CI job serves the screens and runs axe over each one in a real browser, light and dark, for what a DOM without layout cannot judge: colour contrast, landmarks, label and name agreement.
+
+Keep a hand-written accessibility assertion only for what axe does not check: required-field marks, status said in text, live regions, focus moving into and back out of a dialog.
+
 ## Unit vs feature
 
 - `tests/Unit/` is plain PHP: no `TestCase`, no framework boot. Instantiate the class directly.
@@ -43,5 +52,7 @@ protected function setUp(): void
     Http::preventStrayRequests();
 }
 ```
+
+For Atrium screens, `expectAccessible(wrapperOrElement)` from `@refactor-circus/atrium/testing` is the unit check, and Atrium's `.github/workflows/a11y.yml` is the browser job: a package calls it with `workflow_call` (`package`, and `only` for its own path prefix).
 
 `RefactorCircus\Keystone\Testing\Parity::gaps()` lists actions a surface cannot reach, so a parity test can assert every action is offered on each surface the package has.

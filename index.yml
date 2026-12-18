@@ -103,8 +103,8 @@ errors/exceptions:
   kind: architectural
   enforced_by: []
 testing/test-layers:
-  description: "Behavior is tested once at the action (ActionsTest); HTTP, console and other surfaces test only their own wiring (status, validation, authorization, payload); route names not URLs; tests/Unit framework-free vs tests/Feature booting Testbench; every test base calls Http::preventStrayRequests(); layer table"
-  tags: [testing, architecture, layers]
+  description: "Behavior tested once at the action; surfaces test only their own wiring (status, validation, authorization, payload); route names not URLs; tests/Unit framework-free, tests/Feature boots Testbench; every test base calls Http::preventStrayRequests(); UI screens pass axe at WCAG 2.2 AA in unit tests and a browser CI job, hand-written checks only where axe cannot judge"
+  tags: [testing, architecture, layers, accessibility]
   kind: architectural
   enforced_by: []
 testing/arch-tests:
