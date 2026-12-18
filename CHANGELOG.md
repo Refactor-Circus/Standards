@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `testing/test-layers`: a package's UI screens pass axe-core at WCAG 2.2 AA in every screen, widget and shell-action unit test (Atrium's `expectAccessible()`) and in a browser job (Atrium's reusable `a11y.yml`); hand-written accessibility assertions stay only for what axe does not check.
+- `architecture/dependencies`, `architecture/service-providers`: a package never injects tools, routes or listeners into another package's surfaces. A sibling's cross-package capability (Keen's history tool and route) is a building block the owning package declares itself, behind its own flag; public surfaces never declare it. Cortex's `instructions`/`description` hooks stay allowed, since they change text, not capabilities.
+- `architecture/configuration`: integration flags are named `{package}.{integration}.{surface}` (`{package}.keen.history.mcp`, `{package}.keen.history.routes`), live in the owning package's config, and default on only for authenticated or staff surfaces.
+- `testing/test-layers`: every package's test base calls `Http::preventStrayRequests()`.
 - `models/migrations`, `architecture/service-providers`: packages publish their migrations and never load them. No `loadMigrationsFrom()` in a provider; the host publishes (`{package}-migrations`, optional sets under their own tag) and runs them; the package's `TestCase` loads them for its own suite; a release that adds a migration tells hosts that already published to copy just the new file, since re-publishing re-dates every file.
 - `architecture/dependencies`: packages now `require` the sibling packages they integrate with and switch unwanted parts off in config; the base package keeps only generic helpers. Replaces the optional-integration rules (`class_exists()`/`active()` guards, integrations kept out of `require`).
 - Packages that own tables support a dedicated database connection, `{package}.database.connection`: models, migrations, raw queries, transactions and validation rules all use it (configuration, models, migrations, actions-events).
