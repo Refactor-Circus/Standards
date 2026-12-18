@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `models/migrations`, `architecture/service-providers`: packages publish their migrations and never load them. No `loadMigrationsFrom()` in a provider; the host publishes (`{package}-migrations`, optional sets under their own tag) and runs them; the package's `TestCase` loads them for its own suite; a release that adds a migration tells hosts that already published to copy just the new file, since re-publishing re-dates every file.
 - `architecture/dependencies`: packages now `require` the sibling packages they integrate with and switch unwanted parts off in config; the base package keeps only generic helpers. Replaces the optional-integration rules (`class_exists()`/`active()` guards, integrations kept out of `require`).
 - Packages that own tables support a dedicated database connection, `{package}.database.connection`: models, migrations, raw queries, transactions and validation rules all use it (configuration, models, migrations, actions-events).
 

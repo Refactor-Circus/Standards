@@ -1,6 +1,6 @@
 # Migrations
 
-Package migrations use a fixed date plus sequence number, one file per feature's tables, take table names from the package's configurable tables map, and are publishable.
+Package migrations use a fixed date plus sequence number, one file per feature's tables, take table names from the package's configurable tables map, and are published to the host, never loaded by the package.
 
 ## Naming and order
 
@@ -41,9 +41,34 @@ public function getConnection(): ?string
 
 - Foreign keys only reach tables on the same connection. A key to a host table (users) is a plain indexed column when the package may live on its own database.
 
-## Loading and publishing
+## Publishing, never loading
 
-- The package service provider loads migrations from `database/migrations` and registers them with `publishesMigrations()` under the package tag and a `{package}-migrations` tag, so a host can publish and edit them. See [[service-providers]].
+- The provider never calls `loadMigrationsFrom()`. It registers `database/migrations` with `publishesMigrations()`, behind `runningInConsole()`, under the package tag and a `{package}-migrations` tag; the host publishes them and runs `migrate`. Its migrations folder is the only source of the schema. See [[service-providers]].
+- An optional migration set only some hosts need (a subfolder such as `database/migrations/{feature}`) gets its own publish tag, `{package}-{feature}-migrations`, and stays out of the default groups.
+
+```php
+if ($this->app->runningInConsole()) {
+    $this->publishesMigrations([
+        __DIR__.'/../database/migrations' => database_path('migrations'),
+    ], ['{package}', '{package}-migrations']);
+}
+```
+
+## Tests
+
+- The package's own suite loads its migrations explicitly in its `TestCase` with `loadMigrationsFrom()`, plus those of the suite packages it needs tables from; the provider does not load them for it.
+
+```php
+protected function defineDatabaseMigrations(): void
+{
+    $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+}
+```
+
+## Releases
+
+- A release that adds a migration says so in its CHANGELOG (and UPGRADE, when it has one): hosts must publish or copy the new file before `migrate`.
+- Hosts that already published copy just the new file; they do not re-publish the tag. `publishesMigrations()` re-dates every file it publishes, so `migrate` would try to create tables that already exist.
 
 ## Reference implementation (Refactor Circus)
 

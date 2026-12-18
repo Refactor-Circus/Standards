@@ -10,7 +10,8 @@
 
 ## boot()
 
-- Load resources with Laravel's native APIs: `loadRoutesFrom`, `loadViewsFrom`, `loadTranslationsFrom`, `loadMigrationsFrom`.
+- Load resources with Laravel's native APIs: `loadRoutesFrom`, `loadViewsFrom`, `loadTranslationsFrom`.
+- Never `loadMigrationsFrom()`: migrations are published to the host, which runs them; see [[migrations]].
 - Read settings with `config()` after the merge; never call `env()` outside config files.
 - Keep wiring in `register()`/`boot()` with explicit Laravel calls; extract a private method only for a real repeated concern or one optional surface. Don't swap in `spatie/laravel-package-tools` by default.
 
@@ -18,7 +19,7 @@
 
 - `publishes()`, `publishesMigrations()` and `commands()` sit behind `$this->app->runningInConsole()`; web-only concerns are never registered unconditionally.
 - Every publishable group carries the umbrella tag and its own: `{package}` plus `{package}-config`, `{package}-views`, `{package}-lang`, `{package}-migrations`, so consumers can publish one group or all.
-- Migrations publish with `publishesMigrations()`, which re-dates the files.
+- Migrations publish with `publishesMigrations()`, which re-dates the files; an optional migration set gets its own `{package}-{feature}-migrations` tag.
 
 ```php
 if ($this->app->runningInConsole()) {
@@ -38,7 +39,7 @@ if ($this->app->runningInConsole()) {
 
 ## Tests
 
-Cover the observable wiring: merged config, loaded routes, publish tags, registered commands, and each optional surface both on and off.
+Cover the observable wiring: merged config, loaded routes, publish tags, registered commands, and each optional surface both on and off. The package's `TestCase` loads its migrations itself; the provider never does.
 
 ## Reference implementation (Refactor Circus)
 
