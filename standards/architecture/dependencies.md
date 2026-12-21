@@ -1,6 +1,6 @@
 # Dependencies
 
-A package requires what it integrates with: shared generic runtime comes from the base package, other domains are reached through their public seams, and a sibling package it works with is a plain `require` whose unwanted parts are switched off in config.
+A package requires what it integrates with: shared generic runtime comes from the base package, other domains are reached through their public seams, a sibling package it works with is a plain `require` whose unwanted parts are switched off in config, and no package adds capabilities to another package's surfaces.
 
 ## Between domains
 
@@ -18,9 +18,17 @@ A package requires what it integrates with: shared generic runtime comes from th
 - A package the integration needs only in tests stays in `require-dev`.
 - Avoid cycles: when two packages would require each other, the one that discovers the other pulls (for example by reading the base package's registry) instead of being pushed to.
 
+## Surfaces belong to their package
+
+- A package never injects tools, routes or listeners into another package's surfaces. Each package declares everything its own MCP server, routes and event listeners expose.
+- A sibling package that offers a cross-package capability (a history tool, a history route) ships it as a building block: a tool class, a route registrar or a listener the owning package can use. It does not register it on anyone else's behalf.
+- The owning package declares that building block itself, behind its own flag `{package}.{integration}.{surface}` (for example `{package}.keen.history.mcp`, `{package}.keen.history.routes`), checked strictly ([[service-providers]], [[configuration]]).
+- The flag defaults on only for authenticated or staff surfaces. A public surface never declares a cross-package building block, so it has no flag for one.
+- Text hooks are the exception: a sibling may contribute to another package's `instructions` or `description` text, because that changes wording, not capabilities.
+
 ## Switching integrations off
 
-- Every integration a package adds to another (routes, tools, listeners, audit hooks) is switched by a config flag under the owning package, `{package}.{integration}.enabled`, checked strictly ([[service-providers]], [[configuration]]).
+- Every integration a package adds to its own surfaces (routes, tools, listeners, audit hooks) is switched by a config flag under the owning package, checked strictly: `{package}.{integration}.enabled` for the integration as a whole, `{package}.{integration}.{surface}` for one surface of it ([[service-providers]], [[configuration]]).
 - A host that doesn't want an integration turns its flag off; it never removes the required package.
 
 ## Feature flags
@@ -31,4 +39,4 @@ A package requires what it integrates with: shared generic runtime comes from th
 
 ## Reference implementation (Refactor Circus)
 
-The base package is `refactor-circus/keystone`: `Actions\Action`, `Data\Data`, the `Contracts\Action*Event` contracts, `Models\Concerns\DispatchesModelEvents`, `Support\{ServiceProvider,PackageServiceProvider}`, the package registry and authorization. Audit and history live in `refactor-circus/keen`, which packages that audit require; Cortex reads Keystone's package registry and registers every package's MCP server itself, so no package requires Cortex to be agent-ready. Feature-flag management lives in `refactor-circus/pennantplus`, which plugs in like any other package.
+The base package is `refactor-circus/keystone`: `Actions\Action`, `Data\Data`, the `Contracts\Action*Event` contracts, `Models\Concerns\DispatchesModelEvents`, `Support\{ServiceProvider,PackageServiceProvider}`, the package registry and authorization. Audit and history live in `refactor-circus/keen`, which packages that audit require. Keen does not serve history for other packages: it ships the history tool and route as building blocks, and each audited package declares them on its own MCP server and routes behind `{package}.keen.history.mcp` and `{package}.keen.history.routes`, on by default only where those surfaces are authenticated or staff-only. Cortex reads Keystone's package registry and registers every package's MCP server itself, so no package requires Cortex to be agent-ready; its `instructions`/`description` hooks may change a server's text, never its tools. Feature-flag management lives in `refactor-circus/pennantplus`, which plugs in like any other package.
